@@ -1,6 +1,6 @@
 # Radzen components: what to use and how
 
-Read this before building UI. It lists the Radzen component for each need and the project's conventions for them. Parameter names are checked against Radzen.Blazor 13.5; if the project has another major version, check the installed package.
+Read this before building UI. It lists the Radzen component for each need and the project's conventions for them. Parameter names are checked against Radzen.Blazor 13.5; if the project has another major version, check names in `Radzen.Blazor.xml` of the installed package (see SKILL.md).
 
 ## Which component
 

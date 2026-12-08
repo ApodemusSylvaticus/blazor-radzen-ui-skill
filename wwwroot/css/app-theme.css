@@ -64,7 +64,7 @@
      To use a brand color instead of the theme's primary, uncomment the block below and
      set --rz-primary. The theme computes the shades at build time, so they are recomputed
      here; otherwise hover and pressed states keep the theme's old color.
-     After any color change run the contrast check (see the ui-styles skill). ── */
+     Also set --rz-on-primary, the text color on primary buttons. ── */
 
   /*
   --rz-primary: #3b5bdb;

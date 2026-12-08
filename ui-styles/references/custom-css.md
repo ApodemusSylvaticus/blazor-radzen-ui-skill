@@ -71,4 +71,3 @@ When Radzen has nothing that fits:
 1. Build it from Radzen parts first: a `RadzenStack` of `RadzenText`, `RadzenIcon` and `RadzenButton` often is the whole component.
 2. Put it in `Components/Shared/<Name>.razor`. Parameters for variants (`[Parameter] public bool Compact { get; set; }`), not CSS classes passed from outside.
 3. Interactive parts are Radzen components or native elements with keyboard support. A clickable `<div>` is not a button.
-4. Add it to `UiPreview.razor` and check how it looks next to the rest.
