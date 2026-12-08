@@ -1,0 +1,344 @@
+@page "/ui-preview"
+@*
+    UI preview: the Radzen components the app uses, with the project's conventions
+    (ui-styles skill) and the values from wwwroot/css/app-theme.css.
+    Open /ui-preview in the running app.
+    When you add a reusable component or a new look, add it here too.
+
+    Interactivity: if the app sets the render mode per page instead of on <Routes>,
+    uncomment the next line with the app's render mode.
+*@
+@* @rendermode InteractiveServer *@
+@inject DialogService DialogService
+@inject NotificationService NotificationService
+
+<PageTitle>UI preview</PageTitle>
+
+<RadzenStack Gap="32">
+
+    <RadzenStack Gap="8">
+        <RadzenText TextStyle="TextStyle.H4" TagName="TagName.H1" class="rz-mb-0">UI preview</RadzenText>
+        <RadzenText TextStyle="TextStyle.Body2" TagName="TagName.P" class="rz-mb-0 rz-text-secondary-color">
+            Radzen components with the project's conventions.
+        </RadzenText>
+    </RadzenStack>
+
+    @* ── Buttons ── *@
+    <RadzenStack Gap="16">
+        <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" class="rz-mb-0">Buttons</RadzenText>
+        <RadzenCard>
+            <RadzenStack Gap="24">
+                <RadzenStack Gap="8">
+                    <RadzenText TextStyle="TextStyle.Overline" TagName="TagName.Span" class="rz-mb-0">Roles</RadzenText>
+                    <RadzenStack Orientation="Orientation.Horizontal" Wrap="FlexWrap.Wrap" Gap="8">
+                        <RadzenButton Text="Save" />
+                        <RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Base" Variant="Variant.Outlined" />
+                        <RadzenButton Text="Details" ButtonStyle="ButtonStyle.Base" Variant="Variant.Text" />
+                        <RadzenButton Text="Delete" ButtonStyle="ButtonStyle.Danger" Click="@ConfirmDeleteAsync" />
+                    </RadzenStack>
+                </RadzenStack>
+
+                <RadzenStack Gap="8">
+                    <RadzenText TextStyle="TextStyle.Overline" TagName="TagName.Span" class="rz-mb-0">States</RadzenText>
+                    <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Wrap="FlexWrap.Wrap" Gap="8">
+                        <RadzenButton Text="Disabled" Disabled="true" />
+                        <RadzenButton Text="Disabled" ButtonStyle="ButtonStyle.Base" Variant="Variant.Outlined" Disabled="true" />
+                        <RadzenButton Text="Save" IsBusy="true" BusyText="Saving…" />
+                        <RadzenToggleButton Text="Pinned" Icon="push_pin" @bind-Value="@pinned"
+                                            ButtonStyle="ButtonStyle.Base" Variant="Variant.Outlined" />
+                        <RadzenButton Icon="settings" ButtonStyle="ButtonStyle.Base" Variant="Variant.Text"
+                                      title="Settings" aria-label="Settings" />
+                    </RadzenStack>
+                </RadzenStack>
+            </RadzenStack>
+        </RadzenCard>
+    </RadzenStack>
+
+    @* ── Form ── *@
+    <RadzenStack Gap="16">
+        <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" class="rz-mb-0">Form</RadzenText>
+        <RadzenRow Gap="24">
+            <RadzenColumn Size="12" SizeMD="8" SizeLG="6">
+                <RadzenCard>
+                    <RadzenTemplateForm TItem="ProfileModel" Data="@profile" Submit="@SaveProfileAsync">
+                        <RadzenStack Gap="16">
+                            <RadzenText TextStyle="TextStyle.H6" TagName="TagName.H3" class="rz-mb-0">Profile</RadzenText>
+
+                            <RadzenFormField Text="Name">
+                                <ChildContent>
+                                    <RadzenTextBox Name="Name" @bind-Value="@profile.Name" class="rz-w-100" />
+                                </ChildContent>
+                                <Helper>
+                                    <RadzenRequiredValidator Component="Name" Text="Enter a name" />
+                                </Helper>
+                            </RadzenFormField>
+
+                            <RadzenFormField Text="Email">
+                                <ChildContent>
+                                    <RadzenTextBox Name="Email" @bind-Value="@profile.Email" class="rz-w-100" />
+                                </ChildContent>
+                                <Helper>
+                                    <RadzenRequiredValidator Component="Email" Text="Enter an email" />
+                                    <RadzenEmailValidator Component="Email" Text="Enter a valid email" />
+                                </Helper>
+                            </RadzenFormField>
+
+                            <RadzenFormField Text="Role">
+                                <RadzenDropDown Name="Role" TValue="string" Data="@roles" @bind-Value="@profile.Role" class="rz-w-100" />
+                            </RadzenFormField>
+
+                            <RadzenFormField Text="Notes">
+                                <RadzenTextArea Name="Notes" @bind-Value="@profile.Notes" Rows="3" class="rz-w-100" />
+                            </RadzenFormField>
+
+                            <RadzenStack Gap="8">
+                                <RadzenText TextStyle="TextStyle.Overline" TagName="TagName.Span" class="rz-mb-0">Plan</RadzenText>
+                                <RadzenSelectBar TValue="string" @bind-Value="@profile.Plan">
+                                    <Items>
+                                        <RadzenSelectBarItem Text="Free" Value="@("free")" />
+                                        <RadzenSelectBarItem Text="Team" Value="@("team")" />
+                                        <RadzenSelectBarItem Text="Company" Value="@("company")" />
+                                    </Items>
+                                </RadzenSelectBar>
+                            </RadzenStack>
+
+                            <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="8">
+                                <RadzenCheckBox Name="Updates" TValue="bool" @bind-Value="@profile.Updates" />
+                                <RadzenLabel Text="Send me product updates" Component="Updates" />
+                            </RadzenStack>
+
+                            <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="8">
+                                <RadzenSwitch Name="Notifications" @bind-Value="@profile.Notifications" />
+                                <RadzenLabel Text="Notifications" Component="Notifications" />
+                            </RadzenStack>
+
+                            <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.End" Gap="8">
+                                <RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Base" Variant="Variant.Outlined" Click="@ResetProfile" />
+                                <RadzenButton Text="Save" ButtonType="ButtonType.Submit" IsBusy="@saving" BusyText="Saving…" />
+                            </RadzenStack>
+                        </RadzenStack>
+                    </RadzenTemplateForm>
+                </RadzenCard>
+            </RadzenColumn>
+        </RadzenRow>
+    </RadzenStack>
+
+    @* ── Text ── *@
+    <RadzenStack Gap="16">
+        <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" class="rz-mb-0">Text</RadzenText>
+        <RadzenCard>
+            <RadzenStack Gap="16">
+                @foreach (var role in textRoles)
+                {
+                    <RadzenStack Gap="8">
+                        <RadzenText TextStyle="@role.Style" TagName="TagName.Div" class="rz-mb-0">@role.Sample</RadzenText>
+                        <RadzenText TextStyle="TextStyle.Caption" TagName="TagName.Span" class="rz-mb-0 rz-text-tertiary-color">@role.Note</RadzenText>
+                    </RadzenStack>
+                }
+            </RadzenStack>
+        </RadzenCard>
+    </RadzenStack>
+
+    @* ── Spacing ── *@
+    <RadzenStack Gap="16">
+        <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" class="rz-mb-0">Spacing</RadzenText>
+        <RadzenCard>
+            <RadzenStack Gap="12">
+                @foreach (var px in spacing)
+                {
+                    <RadzenRow Gap="16" AlignItems="AlignItems.Center">
+                        <RadzenColumn Size="12" SizeSM="6" SizeMD="4">
+                            <RadzenText TextStyle="TextStyle.Caption" TagName="TagName.Span" class="rz-mb-0">
+                                @px px · Gap="@px" · rz-p-@(px / 4) · var(--space-@px)
+                            </RadzenText>
+                        </RadzenColumn>
+                        <RadzenColumn Size="12" SizeSM="6" SizeMD="8">
+                            <div class="preview-bar preview-bar-@(px)"></div>
+                        </RadzenColumn>
+                    </RadzenRow>
+                }
+            </RadzenStack>
+        </RadzenCard>
+    </RadzenStack>
+
+    @* ── Radii ── *@
+    <RadzenStack Gap="16">
+        <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" class="rz-mb-0">Radii</RadzenText>
+        <RadzenCard>
+            <RadzenStack Orientation="Orientation.Horizontal" Wrap="FlexWrap.Wrap" Gap="24">
+                @foreach (var radius in radii)
+                {
+                    <RadzenStack Gap="8" AlignItems="AlignItems.Center">
+                        <div class="preview-radius @radius.CssClass"></div>
+                        <RadzenText TextStyle="TextStyle.Caption" TagName="TagName.Span" class="rz-mb-0">@radius.Note</RadzenText>
+                    </RadzenStack>
+                }
+            </RadzenStack>
+        </RadzenCard>
+    </RadzenStack>
+
+    @* ── Containers and messages ── *@
+    <RadzenStack Gap="16">
+        <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" class="rz-mb-0">Containers and messages</RadzenText>
+        <RadzenRow Gap="16">
+            <RadzenColumn Size="12" SizeMD="6">
+                <RadzenCard>
+                    <RadzenStack Gap="8">
+                        <RadzenText TextStyle="TextStyle.H6" TagName="TagName.H3" class="rz-mb-0">Card</RadzenText>
+                        <RadzenText TextStyle="TextStyle.Body1" TagName="TagName.P" class="rz-mb-0">
+                            Default card: 24px padding and 16px radius from app-theme.css.
+                        </RadzenText>
+                    </RadzenStack>
+                </RadzenCard>
+            </RadzenColumn>
+            <RadzenColumn Size="12" SizeMD="6">
+                <RadzenCard class="rz-p-5">
+                    <RadzenStack Gap="8">
+                        <RadzenText TextStyle="TextStyle.H6" TagName="TagName.H3" class="rz-mb-0">Dense card</RadzenText>
+                        <RadzenText TextStyle="TextStyle.Body1" TagName="TagName.P" class="rz-mb-0">
+                            class="rz-p-5": 20px padding.
+                        </RadzenText>
+                    </RadzenStack>
+                </RadzenCard>
+            </RadzenColumn>
+        </RadzenRow>
+
+        <RadzenStack Gap="8">
+            <RadzenAlert AlertStyle="AlertStyle.Info" Variant="Variant.Flat" Shade="Shade.Lighter" AllowClose="false"
+                         Title="Info" Text="Something the user may want to know." />
+            <RadzenAlert AlertStyle="AlertStyle.Success" Variant="Variant.Flat" Shade="Shade.Lighter" AllowClose="false"
+                         Title="Saved" Text="An action finished well." />
+            <RadzenAlert AlertStyle="AlertStyle.Warning" Variant="Variant.Flat" Shade="Shade.Lighter" AllowClose="false"
+                         Title="Check this" Text="Something needs attention before going on." />
+            <RadzenAlert AlertStyle="AlertStyle.Danger" Variant="Variant.Flat" Shade="Shade.Lighter" AllowClose="false"
+                         Title="Couldn't save" Text="An error the user must act on." />
+        </RadzenStack>
+
+        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Wrap="FlexWrap.Wrap" Gap="8">
+            <RadzenBadge BadgeStyle="BadgeStyle.Primary" Text="New" />
+            <RadzenBadge BadgeStyle="BadgeStyle.Success" Text="Paid" />
+            <RadzenBadge BadgeStyle="BadgeStyle.Warning" Text="Pending" />
+            <RadzenBadge BadgeStyle="BadgeStyle.Danger" Text="Overdue" />
+            <RadzenBadge BadgeStyle="BadgeStyle.Base" Text="Draft" />
+        </RadzenStack>
+    </RadzenStack>
+
+    @* ── Feedback ── *@
+    <RadzenStack Gap="16">
+        <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" class="rz-mb-0">Dialogs, notifications, loading</RadzenText>
+        <RadzenCard>
+            <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Wrap="FlexWrap.Wrap" Gap="8">
+                <RadzenButton Text="Confirm dialog" ButtonStyle="ButtonStyle.Base" Variant="Variant.Outlined" Click="@ConfirmDeleteAsync" />
+                <RadzenButton Text="Notification" ButtonStyle="ButtonStyle.Base" Variant="Variant.Outlined" Click="@ShowNotification" />
+                <RadzenProgressBarCircular Mode="ProgressBarMode.Indeterminate" ShowValue="false" Size="ProgressBarCircularSize.Small" />
+            </RadzenStack>
+        </RadzenCard>
+    </RadzenStack>
+
+    @* ── Data grid ── *@
+    <RadzenStack Gap="16">
+        <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" class="rz-mb-0">Data grid</RadzenText>
+        <RadzenDataGrid TItem="Order" Data="@orders" AllowSorting="true" EmptyText="No orders yet">
+            <Columns>
+                <RadzenDataGridColumn TItem="Order" Property="@nameof(Order.Number)" Title="Number" Width="120px" />
+                <RadzenDataGridColumn TItem="Order" Property="@nameof(Order.Customer)" Title="Customer" />
+                <RadzenDataGridColumn TItem="Order" Property="@nameof(Order.Total)" Title="Total" FormatString="{0:N2}"
+                                      TextAlign="TextAlign.End" Width="140px" />
+                <RadzenDataGridColumn TItem="Order" Title="Status" Sortable="false" Width="140px">
+                    <Template Context="order">
+                        <RadzenBadge BadgeStyle="@StatusStyle(order.Status)" Text="@order.Status" />
+                    </Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="Order" Sortable="false" TextAlign="TextAlign.End" Width="120px">
+                    <Template Context="order">
+                        <RadzenButton Text="Open" ButtonStyle="ButtonStyle.Base" Variant="Variant.Text" />
+                    </Template>
+                </RadzenDataGridColumn>
+            </Columns>
+        </RadzenDataGrid>
+    </RadzenStack>
+
+</RadzenStack>
+
+@code {
+    private ProfileModel profile = new();
+    private bool saving;
+    private bool pinned;
+
+    private readonly string[] roles = ["Viewer", "Editor", "Admin"];
+
+    private readonly int[] spacing = [4, 8, 12, 16, 20, 24, 32, 40, 48];
+
+    private readonly (TextStyle Style, string Sample, string Note)[] textRoles =
+    [
+        (TextStyle.H4, "Page title", "TextStyle.H4 · TagName.H1 · one per page"),
+        (TextStyle.H5, "Section title", "TextStyle.H5 · TagName.H2"),
+        (TextStyle.H6, "Card, dialog or block title", "TextStyle.H6 · TagName.H3"),
+        (TextStyle.Body1, "Body text: the main reading size.", "TextStyle.Body1 · TagName.P"),
+        (TextStyle.Body2, "Secondary text and table notes.", "TextStyle.Body2 · TagName.P"),
+        (TextStyle.Caption, "Hint or timestamp", "TextStyle.Caption · TagName.Span"),
+        (TextStyle.Overline, "Group label", "TextStyle.Overline · TagName.Span"),
+    ];
+
+    private readonly (string CssClass, string Note)[] radii =
+    [
+        ("rz-border-radius-1", "4px · badges, small"),
+        ("rz-border-radius-2", "8px · buttons, inputs"),
+        ("rz-border-radius-4", "16px · cards, dialogs"),
+        ("preview-radius-full", "full · pills"),
+    ];
+
+    private readonly Order[] orders =
+    [
+        new("A-1001", "Northwind", 1250.00m, "Paid"),
+        new("A-1002", "Contoso", 380.50m, "Pending"),
+        new("A-1003", "Fabrikam", 92.10m, "Overdue"),
+    ];
+
+    private async Task ConfirmDeleteAsync()
+    {
+        var confirmed = await DialogService.Confirm(
+            "Delete the record? This can't be undone.",
+            "Delete record",
+            new ConfirmOptions { OkButtonText = "Delete", CancelButtonText = "Cancel" });
+
+        if (confirmed == true)
+        {
+            NotificationService.Notify(NotificationSeverity.Info, "Preview only", "Nothing was deleted.");
+        }
+    }
+
+    private void ShowNotification() =>
+        NotificationService.Notify(NotificationSeverity.Success, "Saved", "The result of an action.");
+
+    private async Task SaveProfileAsync(ProfileModel model)
+    {
+        saving = true;
+        await Task.Delay(1000);
+        saving = false;
+        NotificationService.Notify(NotificationSeverity.Success, "Saved", $"Profile of {model.Name} saved (preview only).");
+    }
+
+    private void ResetProfile() => profile = new();
+
+    private static BadgeStyle StatusStyle(string status) => status switch
+    {
+        "Paid" => BadgeStyle.Success,
+        "Pending" => BadgeStyle.Warning,
+        "Overdue" => BadgeStyle.Danger,
+        _ => BadgeStyle.Base,
+    };
+
+    public sealed class ProfileModel
+    {
+        public string? Name { get; set; }
+        public string? Email { get; set; }
+        public string? Role { get; set; }
+        public string? Notes { get; set; }
+        public string Plan { get; set; } = "free";
+        public bool Updates { get; set; }
+        public bool Notifications { get; set; } = true;
+    }
+
+    public sealed record Order(string Number, string Customer, decimal Total, string Status);
+}

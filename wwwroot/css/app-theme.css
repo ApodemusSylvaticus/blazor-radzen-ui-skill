@@ -1,0 +1,77 @@
+/* App theme: the project's own values on top of the Radzen theme.
+
+   Load it in App.razor right after <RadzenTheme>, so it overrides the theme's :root values:
+
+     <RadzenTheme Theme="material" @rendermode="InteractiveServer" />
+     <link rel="stylesheet" href="css/app-theme.css" />
+
+   It works on top of any free Radzen theme and its WCAG variant.
+
+   This is the only file in the project where concrete sizes are written.
+   Pages and components take them from Radzen parameters and classes, or from the
+   variables below in their scoped .razor.css files.
+
+   Keep this file outside @layer: Radzen's CSS is not layered, and any layered rule
+   loses to it no matter the order. */
+
+:root {
+  /* ── Spacing. --space-N = N px. The project has no other spacing values.
+     Main scale: 8 · 12 · 16 · 20 · 24, step 4px. Above 24 the step is 8px: 32 · 40 · 48.
+     4px is an exception for small details inside one element, never for layout.
+
+     The same scale in markup:
+       Gap="16" on RadzenStack and RadzenRow — digits only are read as px;
+       Radzen classes rz-p-*, rz-m-* (also -x, -y, -t, -b, -s, -e), where the number × 4 = px.
+     Allowed class numbers: 1 (exception only), 2, 3, 4, 5, 6, 8, 10, 12. ── */
+  --space-0: 0;
+  --space-4: 0.25rem; /*  4px · rz-p-1  — exception: label above a field, hint below it */
+  --space-8: 0.5rem; /*  8px · rz-p-2  — related items: icon and text, buttons in a row */
+  --space-12: 0.75rem; /* 12px · rz-p-3  — inside small elements: dense list item, toolbar */
+  --space-16: 1rem; /* 16px · rz-p-4  — the default: form fields, page edge on a phone */
+  --space-20: 1.25rem; /* 20px · rz-p-5  — inside a dense card or panel */
+  --space-24: 1.5rem; /* 24px · rz-p-6  — inside cards and dialogs, between groups of items */
+  --space-32: 2rem; /* 32px · rz-p-8  — between sections */
+  --space-40: 2.5rem; /* 40px · rz-p-10 — between sections on a wide screen */
+  --space-48: 3rem; /* 48px · rz-p-12 — between large blocks of a page */
+
+  /* ── Radii: three levels by role ── */
+  --radius-sm: 0.25rem; /*  4px · rz-border-radius-1 — badges, tags, small elements */
+  --radius-md: 0.5rem; /*  8px · rz-border-radius-2 — buttons, inputs, alerts */
+  --radius-lg: 1rem; /* 16px · rz-border-radius-4 — cards, panels, dialogs */
+  --radius-full: 999px; /* pills, avatars */
+
+  /* ── Radzen: base values ── */
+  --rz-border-radius: var(--radius-sm); /* every component not listed below: menus, tooltips, accordion */
+  --rz-gap: var(--space-16); /* gap of a RadzenStack or RadzenRow without Gap */
+  --rz-row-gap: var(--space-16); /* vertical gap between wrapped RadzenRow lines */
+
+  /* ── Radzen: radii by role ── */
+  --rz-badge-border-radius: var(--radius-sm);
+  --rz-button-border-radius: var(--radius-md);
+  --rz-input-border-radius: var(--radius-md);
+  --rz-form-field-filled-border-radius: var(--radius-md) var(--radius-md) 0 0;
+  --rz-alert-border-radius: var(--radius-md);
+  --rz-card-border-radius: var(--radius-lg);
+  --rz-panel-border-radius: var(--radius-lg);
+  --rz-fieldset-border-radius: var(--radius-lg);
+  --rz-dialog-border-radius: var(--radius-lg);
+
+  /* ── Radzen: padding of containers ── */
+  --rz-card-padding: var(--space-24);
+  --rz-dialog-content-padding: var(--space-24);
+
+  /* ── Colors come from the Radzen theme.
+     To use a brand color instead of the theme's primary, uncomment the block below and
+     set --rz-primary. The theme computes the shades at build time, so they are recomputed
+     here; otherwise hover and pressed states keep the theme's old color.
+     After any color change run the contrast check (see the ui-styles skill). ── */
+
+  /*
+  --rz-primary: #3b5bdb;
+  --rz-on-primary: #ffffff;
+  --rz-primary-light: color-mix(in srgb, #ffffff 20%, var(--rz-primary));
+  --rz-primary-lighter: color-mix(in srgb, var(--rz-primary) 12%, transparent);
+  --rz-primary-dark: color-mix(in srgb, #000000 20%, var(--rz-primary));
+  --rz-primary-darker: color-mix(in srgb, #000000 32%, var(--rz-primary));
+  */
+}
